@@ -1,4 +1,9 @@
-const WORLD_ITEMS = {
+import { createVector, rotatePointAroundPoint } from "./utilities.js";
+
+export const radians = (degree) => {
+  return degree * (Math.PI / 180);
+};
+export const WORLD_ITEMS = {
   palettes: [
     "#0015ff",
     "#ff00a1",
@@ -7,10 +12,10 @@ const WORLD_ITEMS = {
     "#00fff7",
     "#ff7300",
   ],
-}
+};
 // const WORLD_ITEMS.palettes =;
 
-class Cone {
+export class Cone {
   constructor(
     x,
     y,
@@ -35,14 +40,14 @@ class Cone {
 
   createVertices() {
     const points = [];
-    const angleStep = TWO_PI / this.sides;
+    const angleStep = Math.PI * 2 / this.sides;
     const top = createVector(this.pos.x, this.pos.y - this.h / 2, this.pos.z);
     points.push(top);
 
     for (let i = 0; i < this.sides; i++) {
       const angle = i * angleStep;
-      const px = this.pos.x + cos(angle) * this.rOuter;
-      const pz = this.pos.z + sin(angle) * this.rOuter;
+      const px = this.pos.x + Math.cos(angle) * this.rOuter;
+      const pz = this.pos.z + Math.sin(angle) * this.rOuter;
       const py = this.pos.y + this.h / 2;
       points.push(createVector(px, py, pz));
     }
@@ -92,7 +97,7 @@ class Cone {
   }
 }
 
-class Cylinder {
+export class Cylinder {
   constructor(
     x,
     y,
@@ -117,14 +122,14 @@ class Cylinder {
 
   createVertices() {
     const points = [];
-    const angleStep = TWO_PI / this.sides;
+    const angleStep = Math.PI * 2 / this.sides;
     const halfHeight = this.h / 2;
 
     // top circle
     for (let i = 0; i < this.sides; i++) {
       const angle = i * angleStep;
-      const px = this.pos.x + cos(angle) * this.rOuter;
-      const pz = this.pos.z + sin(angle) * this.rOuter;
+      const px = this.pos.x + Math.cos(angle) * this.rOuter;
+      const pz = this.pos.z + Math.sin(angle) * this.rOuter;
       const py = this.pos.y - halfHeight;
       points.push(createVector(px, py, pz));
     }
@@ -132,8 +137,8 @@ class Cylinder {
     // bottom circle
     for (let i = 0; i < this.sides; i++) {
       const angle = i * angleStep;
-      const px = this.pos.x + cos(angle) * this.rOuter;
-      const pz = this.pos.z + sin(angle) * this.rOuter;
+      const px = this.pos.x + Math.cos(angle) * this.rOuter;
+      const pz = this.pos.z + Math.sin(angle) * this.rOuter;
       const py = this.pos.y + halfHeight;
       points.push(createVector(px, py, pz));
     }
@@ -188,7 +193,7 @@ class Cylinder {
   }
 }
 
-class Star {
+export class Star {
   constructor(
     x,
     y,
@@ -214,10 +219,10 @@ class Star {
     this.bottom = createVector(x, y + h / 2, z);
 
     for (let i = 0; i < sides; i++) {
-      const angle = TWO_PI * (i / sides);
+      const angle = Math.PI * 2 * (i / sides);
       const radius = (i % 2 === 0) ? rOuter : rInner;
-      const px = x + cos(angle) * radius;
-      const pz = z + sin(angle) * radius;
+      const px = x + Math.cos(angle) * radius;
+      const pz = z + Math.sin(angle) * radius;
       this.points.push(createVector(px, y, pz));
     }
 
@@ -269,14 +274,13 @@ class Star {
   }
 }
 
-class Pyramid {
+export class Pyramid {
   constructor(x, y, z, h, w, d, colors) {
     this.pos = createVector(x, y, z);
     this.h = h;
     this.w = w;
     this.d = d;
 
-    this.OGCenter = this.pos.copy();
     this.rotations = { x: 0, y: 0, z: 0 };
 
     this.colors = colors || WORLD_ITEMS.palettes;
@@ -329,7 +333,7 @@ class Pyramid {
   }
 }
 
-class Cube {
+export class Cube {
   constructor(x, y, z, h, w, d, color, strokeColor = "black") {
     color = color || WORLD_ITEMS.palettes;
 
@@ -360,6 +364,7 @@ class Cube {
     const p6 = createVector(+w2, +h2, +d2).add(this.pos); // B-B-R
     const p7 = createVector(-w2, +h2, +d2).add(this.pos); // B-B-L
     const p8 = createVector(-w2, -h2, +d2).add(this.pos); // B-T-L
+
     return [p1, p2, p3, p4, p5, p6, p7, p8];
   }
 

@@ -1,5 +1,22 @@
-// @ts-nocheck
-const rotatePointAroundPoint = (p1, p2, da, k1 = "x", k2 = "z") => {
+import { line } from "./plotting.js";
+import { CANVAS, SCREEN_Z } from "./draw.js";
+import { radians } from "./shapes.js";
+
+export const createVector = (x = 0, y = 0, z = 0) => {
+  return {
+    x,
+    y,
+    z,
+    add(obj) {
+      this.x += obj.x || 0;
+      this.y += obj.y || 0;
+      this.z += obj.z || 0;
+      return this;
+    },
+  };
+};
+
+export const rotatePointAroundPoint = (p1, p2, da, k1 = "x", k2 = "z") => {
   const dx = p1[k1] - p2[k1];
   const dz = p1[k2] - p2[k2];
 
@@ -14,20 +31,36 @@ const rotatePointAroundPoint = (p1, p2, da, k1 = "x", k2 = "z") => {
 
 /////////////
 /////////////
+const dot = (a, b) => {
+  return a.x * b.x + a.y * b.y + a.z * b.z;
+};
 
-const normalOfFace = (p1, p2, p3) => {
-  const s1 = p5.Vector.sub(p1, p2);
-  const s2 = p5.Vector.sub(p3, p2);
+/////////////
+const cross = (a, b) => {
+  return {
+    x: a.y * b.z - a.z * b.y,
+    y: a.z * b.x - a.x * b.z,
+    z: a.x * b.y - a.y * b.x,
+  };
+};
 
-  const normal = s2.cross(s1);
+const vectSub = (v1, v2) => {
+  return { x: v1.x - v2.x, y: v1.y - v2.y, z: v1.z - v2.z };
+};
+
+export const normalOfFace = (p1, p2, p3) => {
+  const s1 = vectSub(p1, p2);
+  const s2 = vectSub(p3, p2);
+
+  const normal = cross(s2, s1);
 
   return normal;
 };
 
-const getProspectivePoint = (point, screen) => {
+export const getProspectivePoint = (point, screen) => {
   const zUnitVector = createVector(0, 0, 1);
 
-  const zProjectionP1 = point.dot(zUnitVector);
+  const zProjectionP1 = dot(point, zUnitVector);
 
   const ratio = screen / zProjectionP1;
 
@@ -37,7 +70,7 @@ const getProspectivePoint = (point, screen) => {
   return createVector(xRatio, yRatio, screen);
 };
 
-const centerOfFace = (...points) => {
+export const centerOfFace = (...points) => {
   const faceCenterX = points.reduce((s, p) => s + p.x, 0) / points.length;
   const faceCenterY = points.reduce((s, p) => s + p.y, 0) / points.length;
 
@@ -45,7 +78,7 @@ const centerOfFace = (...points) => {
   return createVector(faceCenterX, faceCenterY, faceCenterZ);
 };
 
-const metaData = () => {
+export const metaData = () => {
   push();
   noStroke();
   fill(0);
@@ -61,7 +94,7 @@ const metaData = () => {
 /// THIS IS FOR THE PRINITNIG
 /// THIS IS FOR THE PRINITNIG
 
-const getNormalAndCenter = (face) => {
+export const getNormalAndCenter = (face) => {
   const normal = normalOfFace(...(face.points));
   const center = centerOfFace(...(face.points));
 
@@ -74,17 +107,18 @@ const getNormalAndCenter = (face) => {
   };
 };
 
-const getAllFacesWithDetail = (objects) => {
+export const getAllFacesWithDetail = (objects) => {
   const faces = objects.flatMap((each) => each.getFaces());
   const faceWithNormalAndCenter = faces.map((face) => getNormalAndCenter(face));
   return faceWithNormalAndCenter;
 };
 
-const getSortedFaces = (faces) => {
+export const getSortedFaces = (faces) => {
+  // return faces;
   return faces.sort((a, b) => b.center.z - a.center.z);
 };
 
-const getPrintablePoint = (faces) => {
+export const getPrintablePoint = (faces) => {
   const toPrint = [];
   for (const face of faces) {
     const points = face.points.map((point) =>
@@ -95,21 +129,55 @@ const getPrintablePoint = (faces) => {
   return toPrint;
 };
 
-const getVisibleFaces = (faces) => {
-  return faces.filter((face) => face.normal.dot(face.center) < 0);
+export const getVisibleFaces = (faces) => {
+  return faces.filter((face) => dot(face.normal, face.center) < 0);
 };
 
-const dbg = (x) => console.log(x) || x;
+const isBetween = (min, val, max) => {
+  return min <= val && val < max;
+};
 
-const drawFace = (face) => {
-  fill(face.color);
+export const drawFace = (face) => {
+  const canvas = {
+    width: CANVAS.length,
+    height: CANVAS[0].length,
+    pixels: CANVAS,
+  };
 
-  stroke(face.strokeColor || [0, 0, 0, 0]);
-  strokeWeight(2);
-  beginShape();
-  for (const point of face.points) {
-    vertex(point.x, point.y);
+  for (let i = 0; i < face.points.length - 1; i++) {
+    const oP1 = face.points[i];
+    const p1 = {
+      x: oP1.x + CANVAS.length / 2,
+      y: oP1.y + CANVAS[0].length / 2,
+      z: oP1.z + 0,
+    };
+    const oP2 = face.points[i + 1];
+
+    const p2 = {
+      x: oP2.x + CANVAS.length / 2,
+      y: oP2.y + CANVAS[0].length / 2,
+      z: oP2.z + 0,
+    };
+
+    line(p1, p2, canvas, "XX");
   }
-  vertex(face.points[0].x, face.points[0].y);
-  endShape();
+  const oP1 = face.points[0];
+  const p1 = {
+    x: oP1.x + CANVAS.length / 2,
+    y: oP1.y + CANVAS[0].length / 2,
+    z: oP1.z + 0,
+  };
+  const oP2 = face.points.at(-1);
+
+  const p2 = {
+    x: oP2.x + CANVAS.length / 2,
+    y: oP2.y + CANVAS[0].length / 2,
+    z: oP2.z + 0,
+  };
+
+  line(p1, p2, canvas, "XX");
+};
+
+export const createCanvas = (w, h) => {
+  return Array.from({ length: w }, () => Array.from({ length: h }, () => "  "));
 };
