@@ -159,7 +159,7 @@ export const drawFace = (face) => {
       z: oP2.z + 0,
     };
 
-    line(p1, p2, canvas, "XX");
+    line(p1, p2, canvas, "🟦");
   }
   const oP1 = face.points[0];
   const p1 = {
@@ -175,7 +175,7 @@ export const drawFace = (face) => {
     z: oP2.z + 0,
   };
 
-  line(p1, p2, canvas, "XX");
+  line(p1, p2, canvas, "🟦");
 };
 
 export const createCanvas = (w, h) => {

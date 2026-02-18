@@ -1,10 +1,10 @@
 export const CANVAS_METADATA = {
-  HEIGHT: 200,
-  WIDTH: 200,
+  HEIGHT: 500,
+  WIDTH: 500,
 };
 
 import { handleChanges } from "./callback.js";
-import { Cube } from "./shapes.js";
+import { Cube, Cylinder, Star } from "./shapes.js";
 
 import {
   createCanvas,
@@ -19,17 +19,10 @@ export let CANVAS = [];
 export const OBJECTS = [];
 export const SCREEN_Z = 700;
 
-export const setup = (shapeClass = Cube) => {
+export const setup = (shape) => {
   CANVAS = createCanvas(CANVAS_METADATA.WIDTH, CANVAS_METADATA.HEIGHT);
 
-  // const cube = new Pyramid(0, 0, 1200, 100, 100, 100, 30);
-  // const cube = new Pyramid(0, 0, 1200, 100, 100, 100, 30);
-  const cube = new shapeClass(0, 0, 1200, 100, 100, 50, 20);
-  // const cube = new Cylinder(0, 0, 1200, 100, 100, 50, 80);
-  // const cube = new Cube(0, 0, 1200, 100, 100, 100, 30);
-  // const cube = new Cone(0, 0, 100, 10, 10, 10, 30);
-
-  OBJECTS.push(cube);
+  OBJECTS.push(shape);
 };
 
 const draw = () => {
